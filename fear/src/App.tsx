@@ -1,0 +1,30 @@
+import { useState } from "react";
+import { Route, Routes } from "react-router-dom";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import CartDrawer from "./components/CartDrawer";
+import Home from "./pages/Home";
+import ProductDetail from "./pages/ProductDetail";
+import Checkout from "./pages/Checkout";
+import { CartProvider } from "./context/CartContext";
+
+export default function App() {
+  const [cartOpen, setCartOpen] = useState(false);
+
+  return (
+    <CartProvider>
+      <div className="flex min-h-screen flex-col bg-ground text-ink">
+        <Header onOpenCart={() => setCartOpen(true)} />
+        <main className="flex-1">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/product/:id" element={<ProductDetail />} />
+            <Route path="/checkout" element={<Checkout />} />
+          </Routes>
+        </main>
+        <Footer />
+        <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+      </div>
+    </CartProvider>
+  );
+}

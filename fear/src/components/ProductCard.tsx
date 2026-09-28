@@ -1,0 +1,52 @@
+import { Link } from "react-router-dom";
+import type { Product } from "../types";
+import { CURRENCY } from "../data/products";
+
+const PANEL_COLORS = ["bg-[#ded8d1]", "bg-[#d5d4d0]", "bg-[#d9c7b9]", "bg-[#d1d0cc]"] as const;
+
+export default function ProductCard({
+  product,
+  index = 0,
+}: {
+  product: Product;
+  index?: number;
+}) {
+  const panelColor = PANEL_COLORS[index % PANEL_COLORS.length];
+  const hasBackImage = product.backImage !== product.frontImage;
+
+  return (
+    <Link
+      to={`/product/${product.id}`}
+      className="group block overflow-hidden"
+    >
+      <div className={`relative aspect-[0.82] overflow-hidden rounded-xl ${panelColor}`}>
+        <img
+          src={product.frontImage}
+          alt={`${product.name} — ${product.colorway}`}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+            hasBackImage ? "group-hover:opacity-0" : ""
+          }`}
+          loading="lazy"
+        />
+        {hasBackImage && (
+          <img
+            src={product.backImage}
+            alt={`${product.name} — ${product.colorway}, detail`}
+            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            loading="lazy"
+          />
+        )}
+      </div>
+      <div className="flex items-start justify-between gap-3 pt-4">
+        <div>
+          <p className="text-sm font-semibold text-ink">{product.name}</p>
+          <p className="mt-1 text-xs text-muted">{product.category} / {product.colorway}</p>
+        </div>
+        <p className="whitespace-nowrap text-sm font-semibold text-ink">
+          {CURRENCY}
+          {product.price}
+        </p>
+      </div>
+    </Link>
+  );
+}
