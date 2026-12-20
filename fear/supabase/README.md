@@ -10,13 +10,15 @@ Run these scripts in the Supabase SQL Editor, in order:
 4. `migrations/20261220150000_customer_accounts.sql`
 5. `migrations/20261220151500_input_validation.sql`
 6. `migrations/20261220162000_random_order_numbers.sql`
+7. `migrations/20261220185000_order_cancellations_returns.sql`
+8. `migrations/20261220192300_customer_order_history_visibility.sql`
 
 If the earlier scripts have already been applied, run only the outstanding
-account, input-validation, and order-number migrations. The seed script adds
-the products, size variants, prices, and
-collection memberships used by the order function. Inventory is untracked
-until `stock_quantity` is set. Prices are integer minor units: R450.00 is
-`45000`.
+account, input-validation, order-number, cancellation/returns, and order-history
+visibility migrations.
+The seed script adds the products, size variants, prices, and collection
+memberships used by the order function. Inventory is untracked until
+`stock_quantity` is set. Prices are integer minor units: R450.00 is `45000`.
 These scripts are one-time migrations; skip any that have already been applied.
 
 The order-number migration replaces sequential numbers with unique,
@@ -106,6 +108,20 @@ a status-history row automatically and broadcasts it to the matching private
 Realtime channel for the customer account and guest tracking link.
 `admin_update_order_status` also supports an optional customer-facing message
 for a future admin UI.
+
+Customers can cancel their own unpaid orders before shipment. Cancellation is
+performed by a database function that checks account ownership and order state,
+records the status change, and restores tracked stock. Delivered orders can
+receive item-level return requests from the customer account. The database
+checks the delivery date, statutory return window, and requested quantities;
+FEAR staff review and update requests in the Supabase dashboard. Refunds,
+repairs, replacements, and return shipping are coordinated by staff rather than
+processed automatically by the website.
+
+The customer order history shows four recent orders at a time, with an option
+to reveal four more. Customers can hide completed or cancelled orders from
+their own history; the underlying order and its operational records remain
+available to FEAR staff.
 
 `order_status_events` contains only tracking-safe fields. Order contact and
 address details remain protected; authenticated customers can read only their

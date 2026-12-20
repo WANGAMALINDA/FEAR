@@ -85,6 +85,11 @@ export default function Privacy() {
           contact us to request access, correction, or deletion; some order
           records may need to be retained where the law requires it.
         </p>
+        <p className="mt-3">
+          Removing a completed or cancelled order from your account history
+          only hides it from your view. FEAR retains the underlying order
+          record for fulfillment, support, and record-keeping needs.
+        </p>
       </section>
 
       <section aria-labelledby="privacy-rights">

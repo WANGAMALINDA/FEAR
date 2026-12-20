@@ -36,9 +36,23 @@ const QUESTIONS: { question: string; answer: ReactNode }[] = [
       "Available sizes are listed on each product page and may vary by item. Contact support before ordering if you need help choosing a size.",
   },
   {
-    question: "How do delivery, exchanges, and refunds work?",
+    question: "Can I cancel an order or request a return?",
     answer:
-      "Delivery, cancellation, exchange, and refund arrangements are handled through FEAR admin. Fixed delivery timelines and a general returns policy are not published yet, so contact support before ordering.",
+      <>
+        You can cancel an unpaid order from{" "}
+        <Link to="/orders" className="underline underline-offset-4">
+          your orders
+        </Link>{" "}
+        before it ships. For qualifying online purchases, you may request a
+        return within seven days after delivery without giving a reason.
+        Faulty, unsafe, or quality-related goods may qualify for a repair,
+        replacement, or refund within six months. FEAR reviews return requests
+        and confirms the next steps; see our{" "}
+        <Link to="/terms" className="underline underline-offset-4">
+          Terms of Service
+        </Link>{" "}
+        for details.
+      </>,
   },
 ];
 

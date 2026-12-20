@@ -47,12 +47,45 @@ export default function Terms() {
           Delivery, cancellations, and returns
         </h2>
         <p className="mt-3">
-          Delivery arrangements, cancellations, exchanges, and refunds are
-          handled through FEAR admin. Fixed delivery timelines and a general
-          returns process are not currently published on the store. Contact
-          FEAR admin before ordering to confirm the arrangements for your
-          order. Nothing in these terms limits rights provided by applicable
-          South African consumer law.
+          Delivery arrangements and payment are confirmed by FEAR admin. You
+          can cancel an unpaid order from your account while it has not yet
+          shipped. Once an order has shipped, contact FEAR support for help.
+        </p>
+        <p className="mt-3">
+          For qualifying online purchases, section 44 of the{" "}
+          <a
+            href="https://www.gov.za/ss/documents/electronic-communications-and-transactions-act"
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-4"
+          >
+            Electronic Communications and Transactions Act
+          </a>{" "}
+          allows cancellation within seven days after receiving the goods
+          without giving a reason. The consumer may be responsible for the
+          direct cost of returning the goods. If payment was made, the refund
+          is due within 30 days of cancellation.
+        </p>
+        <p className="mt-3">
+          If goods are unsafe, defective, or do not meet the quality standards
+          in section 55 of the{" "}
+          <a
+            href="https://www.gov.za/nr/documents/consumer-protection-act"
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-4"
+          >
+            Consumer Protection Act
+          </a>
+          , section 56 provides a six-month remedy period after delivery. You
+          may choose a repair, replacement, or refund, and the return is at the
+          supplier’s risk and expense.
+        </p>
+        <p className="mt-3">
+          Sign in and open Your Orders to submit a return request for delivered
+          items. Requests are reviewed by FEAR; submitting a request does not
+          itself arrange collection or issue a refund. Nothing in this process
+          limits consumer rights under South African law.
         </p>
       </section>
 
