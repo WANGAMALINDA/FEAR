@@ -236,6 +236,16 @@ export const products: Product[] = [
   },
 ];
 
+let catalogProducts = products;
+
+export function setCatalogProducts(nextProducts: Product[]) {
+  catalogProducts = nextProducts;
+}
+
+export function getCatalogProducts(): Product[] {
+  return catalogProducts;
+}
+
 export function getProduct(id: string): Product | undefined {
-  return products.find((p) => p.id === id);
+  return catalogProducts.find((p) => p.id === id);
 }

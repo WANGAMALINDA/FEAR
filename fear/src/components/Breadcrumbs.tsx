@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useCatalog } from "../context/CatalogContext";
 import { getProduct } from "../data/products";
 import { SITE_URL } from "../data/site";
 
@@ -45,6 +46,7 @@ function breadcrumbUrl(item: BreadcrumbItem, pathname: string) {
 
 export default function Breadcrumbs() {
   const { pathname } = useLocation();
+  const { products } = useCatalog();
   const items = getBreadcrumbs(pathname);
 
   useEffect(() => {
@@ -75,7 +77,7 @@ export default function Breadcrumbs() {
     return () => {
       document.getElementById(schemaId)?.remove();
     };
-  }, [pathname]);
+  }, [pathname, products]);
 
   if (items.length < 2) return null;
 

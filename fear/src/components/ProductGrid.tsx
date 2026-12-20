@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { getProduct, products } from "../data/products";
+import { getProduct } from "../data/products";
+import { useCatalog } from "../context/CatalogContext";
 import ProductCard from "./ProductCard";
 
 const CATALOGUES = [
@@ -15,7 +16,7 @@ const CATALOGUES = [
     title: "Graphic Tees",
     description: "Everyday cuts. Distinctive prints. Made to be worn your way.",
     coverProductId: "vessel-tee-black",
-    productIds: products.filter((product) => product.category === "Tee").map((product) => product.id),
+    productIds: [],
   },
   {
     id: "statement-vests",
@@ -66,8 +67,36 @@ export default function ProductGrid({
   showAllProducts: boolean;
   onShowCatalogues: () => void;
 }) {
+  const { products } = useCatalog();
   const [selectedCatalogue, setSelectedCatalogue] = useState<string | null>(null);
-  const collection = CATALOGUES.find(
+  const catalogues = CATALOGUES.map((catalogue) => {
+    if (catalogue.id === "premium-hoodies") {
+      return {
+        ...catalogue,
+        productIds: products
+          .filter((product) => product.category === "Hoodie")
+          .map((product) => product.id),
+      };
+    }
+    if (catalogue.id === "graphic-tees") {
+      return {
+        ...catalogue,
+        productIds: products
+          .filter((product) => product.category === "Tee")
+          .map((product) => product.id),
+      };
+    }
+    if (catalogue.id === "statement-vests") {
+      return {
+        ...catalogue,
+        productIds: products
+          .filter((product) => product.category === "Vest")
+          .map((product) => product.id),
+      };
+    }
+    return catalogue;
+  });
+  const collection = catalogues.find(
     (catalogue) => catalogue.id === selectedCatalogue,
   );
   const visibleProducts = collection
@@ -117,7 +146,7 @@ export default function ProductGrid({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {CATALOGUES.map((catalogue, index) => {
+          {catalogues.map((catalogue, index) => {
             const cover = getProduct(catalogue.coverProductId);
 
             return (

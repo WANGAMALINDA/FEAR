@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import type { CartLine, Size } from "../types";
-import { getProduct } from "../data/products";
+import { useCatalog } from "./CatalogContext";
 
 // This module intentionally exports both the provider component and its hook.
 /* eslint-disable react-refresh/only-export-components */
@@ -39,6 +39,7 @@ function readStoredCart(): CartLine[] {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { products } = useCatalog();
   const [lines, setLines] = useState<CartLine[]>(() => readStoredCart());
 
   useEffect(() => {
@@ -99,10 +100,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const subtotal = useMemo(
     () =>
       lines.reduce((sum, line) => {
-        const product = getProduct(line.productId);
+        const product = products.find((item) => item.id === line.productId);
         return sum + (product ? product.price * line.quantity : 0);
       }, 0),
-    [lines]
+    [lines, products]
   );
 
   return (

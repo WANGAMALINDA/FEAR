@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { useCatalog } from "../context/CatalogContext";
 import { getProduct } from "../data/products";
 import { SITE_URL } from "../data/site";
 
@@ -129,6 +130,7 @@ function updateCanonical(href: string) {
 
 export default function RouteMeta() {
   const { pathname } = useLocation();
+  const { products } = useCatalog();
   const metadata = getMetadata(pathname);
   const canonicalUrl = new URL(pathname.replace(/^\/+/, ""), SITE_URL).toString();
 
@@ -142,7 +144,7 @@ export default function RouteMeta() {
     updateMeta("twitter:title", metadata.title);
     updateMeta("twitter:description", metadata.description);
     updateCanonical(canonicalUrl);
-  }, [canonicalUrl, metadata.description, metadata.indexable, metadata.title]);
+  }, [canonicalUrl, metadata.description, metadata.indexable, metadata.title, products]);
 
   return null;
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { getProduct, products, CURRENCY } from "../data/products";
+import { CURRENCY } from "../data/products";
+import { useCatalog } from "../context/CatalogContext";
 import type { Size } from "../types";
 import { useCart } from "../context/CartContext";
 import ShareLinks from "../components/ShareLinks";
@@ -10,11 +11,20 @@ const SIZE_ACCENT = "bg-accent-2";
 export default function ProductDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const product = id ? getProduct(id) : undefined;
+  const { products, loading } = useCatalog();
+  const product = id ? products.find((item) => item.id === id) : undefined;
   const { addLine } = useCart();
 
   const [size, setSize] = useState<Size | null>(null);
   const [added, setAdded] = useState(false);
+
+  if (!product && loading) {
+    return (
+      <main className="mx-auto max-w-6xl px-5 py-24 text-center sm:px-8" role="status">
+        Loading product…
+      </main>
+    );
+  }
 
   if (!product) {
     return (

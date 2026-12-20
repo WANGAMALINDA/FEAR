@@ -18,6 +18,7 @@ import RouteMeta from "./components/RouteMeta";
 import Breadcrumbs from "./components/Breadcrumbs";
 import { CartProvider } from "./context/CartContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { CatalogProvider, useCatalog } from "./context/CatalogContext";
 
 function SessionTimeoutNotice() {
   const { sessionExpired, dismissSessionExpired } = useAuth();
@@ -44,50 +45,64 @@ function SessionTimeoutNotice() {
   );
 }
 
+function CatalogNotice() {
+  const { error } = useCatalog();
+  if (!error) return null;
+
+  return (
+    <p role="status" className="bg-accent-3 px-5 py-2 text-center text-xs text-ink">
+      {error}
+    </p>
+  );
+}
+
 export default function App() {
   const [cartOpen, setCartOpen] = useState(false);
   const [showAllProducts, setShowAllProducts] = useState(false);
 
   return (
-    <AuthProvider>
-      <CartProvider>
-        <div className="flex min-h-screen flex-col bg-ground text-ink">
-          <RouteMeta />
-          <Header
-            onOpenCart={() => setCartOpen(true)}
-            onShowCatalogues={() => setShowAllProducts(false)}
-            onShowAllProducts={() => setShowAllProducts(true)}
-          />
-          <main className="flex-1">
-            <Breadcrumbs />
-            <Routes>
-              <Route
-                path="/"
-                element={
-                  <Home
-                    showAllProducts={showAllProducts}
-                    onShowCatalogues={() => setShowAllProducts(false)}
-                  />
-                }
-              />
-              <Route path="/product/:id" element={<ProductDetail />} />
-              <Route path="/checkout" element={<Checkout />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/orders" element={<Orders />} />
-              <Route path="/faq" element={<FAQ />} />
-              <Route path="/privacy" element={<Privacy />} />
-              <Route path="/terms" element={<Terms />} />
-              <Route path="/track/order/:orderId" element={<OrderTracking />} />
-              <Route path="/track/:token" element={<OrderTracking />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </main>
-          <Footer />
-          <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
-          <CookieNotice />
-          <SessionTimeoutNotice />
-        </div>
-      </CartProvider>
-    </AuthProvider>
+    <CatalogProvider>
+      <AuthProvider>
+        <CartProvider>
+          <div className="flex min-h-screen flex-col bg-ground text-ink">
+            <CatalogNotice />
+            <RouteMeta />
+            <Header
+              onOpenCart={() => setCartOpen(true)}
+              onShowCatalogues={() => setShowAllProducts(false)}
+              onShowAllProducts={() => setShowAllProducts(true)}
+            />
+            <main className="flex-1">
+              <Breadcrumbs />
+              <Routes>
+                <Route
+                  path="/"
+                  element={
+                    <Home
+                      showAllProducts={showAllProducts}
+                      onShowCatalogues={() => setShowAllProducts(false)}
+                    />
+                  }
+                />
+                <Route path="/product/:id" element={<ProductDetail />} />
+                <Route path="/checkout" element={<Checkout />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/orders" element={<Orders />} />
+                <Route path="/faq" element={<FAQ />} />
+                <Route path="/privacy" element={<Privacy />} />
+                <Route path="/terms" element={<Terms />} />
+                <Route path="/track/order/:orderId" element={<OrderTracking />} />
+                <Route path="/track/:token" element={<OrderTracking />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </main>
+            <Footer />
+            <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
+            <CookieNotice />
+            <SessionTimeoutNotice />
+          </div>
+        </CartProvider>
+      </AuthProvider>
+    </CatalogProvider>
   );
 }
