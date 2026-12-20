@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import { useAuth } from "../context/AuthContext";
 import { getSupabaseClient } from "../lib/supabase";
 
@@ -95,9 +96,15 @@ export default function OrderTracking() {
 
   if (orderId && loading) {
     return (
-      <p className="mx-auto max-w-3xl px-5 py-20 text-sm text-muted" role="status">
-        Checking your account...
-      </p>
+      <div
+        className="mx-auto max-w-3xl space-y-4 px-5 py-20 sm:px-8"
+        role="status"
+        aria-label="Checking your account"
+        aria-busy="true"
+      >
+        <LoadingSkeleton className="h-8 w-48" />
+        <LoadingSkeleton className="h-4 w-64 max-w-full" />
+      </div>
     );
   }
 
@@ -231,9 +238,31 @@ function OrderTrackingDetails() {
       </h1>
 
       {loading && (
-        <p className="mt-8 text-sm text-muted" role="status">
-          Loading your tracking details…
-        </p>
+        <div
+          className="mt-8 space-y-6"
+          role="status"
+          aria-label="Loading your tracking details"
+          aria-busy="true"
+        >
+          <div className="flex items-end justify-between gap-4 border-b border-hairline pb-5">
+            <div className="space-y-2">
+              <LoadingSkeleton className="h-3 w-16" />
+              <LoadingSkeleton className="h-7 w-32" />
+            </div>
+            <div className="space-y-2">
+              <LoadingSkeleton className="ml-auto h-3 w-24" />
+              <LoadingSkeleton className="h-4 w-32" />
+            </div>
+          </div>
+          <div className="space-y-5 pt-2">
+            {[0, 1, 2, 3].map((step) => (
+              <div key={step} className="flex items-center gap-4">
+                <LoadingSkeleton className="h-4 w-4 rounded-full" />
+                <LoadingSkeleton className="h-4 w-40 max-w-[80%]" />
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {!loading && error && (

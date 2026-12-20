@@ -5,6 +5,7 @@ import { getProduct, CURRENCY } from "../data/products";
 import { getSupabaseClient } from "../lib/supabase";
 import { useAuth } from "../context/AuthContext";
 import AuthModal from "../components/AuthModal";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 
 interface CreateOrderResponse {
   trackingUrl: string;
@@ -56,9 +57,16 @@ export default function Checkout() {
 
   if (authLoading) {
     return (
-      <p className="mx-auto max-w-xl px-5 py-20 text-sm text-muted" role="status">
-        Checking your account...
-      </p>
+      <div
+        className="mx-auto max-w-xl space-y-4 px-5 py-20"
+        role="status"
+        aria-label="Checking your account"
+        aria-busy="true"
+      >
+        <LoadingSkeleton className="h-8 w-44" />
+        <LoadingSkeleton className="h-4 w-full max-w-sm" />
+        <LoadingSkeleton className="h-4 w-3/4" />
+      </div>
     );
   }
 

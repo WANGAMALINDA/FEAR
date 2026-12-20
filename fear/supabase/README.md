@@ -94,6 +94,13 @@ there. The checkout also stores only a hash of its random guest tracking
 token; the raw token is only returned to the buyer in the tracking URL. No
 WhatsApp handoff is used.
 
+The frontend stores the Supabase Auth session and cart in browser local
+storage, not in HttpOnly cookies. The storage notice describes this essential
+use; the app does not load advertising or analytics cookies. Signed-in
+sessions are signed out locally after five minutes without activity. Activity
+is shared between tabs and retained across reloads, but this client-side idle
+timeout is not a server-enforced access-token lifetime.
+
 Staff can change `orders.status` in the Supabase dashboard. The database adds
 a status-history row automatically and broadcasts it to the matching private
 Realtime channel for the customer account and guest tracking link.

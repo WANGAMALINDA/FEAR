@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import AuthForm from "../components/AuthForm";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import { useAuth } from "../context/AuthContext";
 import { getSupabaseClient } from "../lib/supabase";
 
@@ -104,9 +105,16 @@ export default function Orders() {
 
   if (authLoading) {
     return (
-      <p className="mx-auto max-w-4xl px-5 py-20 text-sm text-muted" role="status">
-        Loading your account...
-      </p>
+      <section
+        className="mx-auto max-w-4xl space-y-5 px-5 py-20 sm:px-8"
+        role="status"
+        aria-label="Loading your account"
+        aria-busy="true"
+      >
+        <LoadingSkeleton className="h-3 w-32" />
+        <LoadingSkeleton className="h-10 w-56" />
+        <LoadingSkeleton className="h-4 w-40" />
+      </section>
     );
   }
 
@@ -155,9 +163,32 @@ export default function Orders() {
       )}
 
       {ordersLoading ? (
-        <p className="mt-10 text-sm text-muted" role="status">
-          Loading your orders...
-        </p>
+        <div
+          className="mt-10 space-y-5"
+          role="status"
+          aria-label="Loading your orders"
+          aria-busy="true"
+        >
+          {[0, 1, 2].map((item) => (
+            <div
+              key={item}
+              className="space-y-5 border border-hairline bg-surface p-5 sm:p-7"
+            >
+              <div className="flex items-start justify-between gap-5">
+                <div className="space-y-2">
+                  <LoadingSkeleton className="h-3 w-24" />
+                  <LoadingSkeleton className="h-4 w-32" />
+                </div>
+                <LoadingSkeleton className="h-7 w-24 rounded-full" />
+              </div>
+              <div className="space-y-2 border-t border-hairline pt-5">
+                <LoadingSkeleton className="h-4 w-full max-w-xs" />
+                <LoadingSkeleton className="h-4 w-2/3" />
+              </div>
+              <LoadingSkeleton className="h-10 w-32 rounded-full" />
+            </div>
+          ))}
+        </div>
       ) : orders.length === 0 ? (
         <div className="mt-10 border border-hairline bg-surface p-7">
           <p className="text-sm text-muted">You have not placed any orders yet.</p>

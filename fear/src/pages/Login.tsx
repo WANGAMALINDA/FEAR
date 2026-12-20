@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthForm from "../components/AuthForm";
+import LoadingSkeleton from "../components/LoadingSkeleton";
 import { useAuth } from "../context/AuthContext";
 
 export default function Login() {
@@ -13,9 +14,29 @@ export default function Login() {
 
   if (loading) {
     return (
-      <p className="mx-auto max-w-xl px-5 py-20 text-sm text-muted" role="status">
-        Loading your account...
-      </p>
+      <section className="mx-auto grid min-h-[60vh] max-w-6xl grid-cols-1 items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_0.85fr] lg:gap-20 lg:py-20">
+        <div className="hidden space-y-5 lg:block" aria-hidden="true">
+          <LoadingSkeleton className="h-3 w-36" />
+          <LoadingSkeleton className="h-16 w-80" />
+          <LoadingSkeleton className="h-4 w-64" />
+        </div>
+        <div
+          className="rounded-2xl border border-hairline bg-surface/60 p-6 shadow-sm sm:p-10"
+          role="status"
+          aria-label="Loading your account"
+          aria-busy="true"
+        >
+          <LoadingSkeleton className="mb-5 h-3 w-28" />
+          <LoadingSkeleton className="h-9 w-52" />
+          <div className="mt-6 space-y-4">
+            <LoadingSkeleton className="h-4 w-16" />
+            <LoadingSkeleton className="h-12 w-full" />
+            <LoadingSkeleton className="h-4 w-20" />
+            <LoadingSkeleton className="h-12 w-full" />
+            <LoadingSkeleton className="mt-6 h-12 w-full" />
+          </div>
+        </div>
+      </section>
     );
   }
 
