@@ -59,9 +59,9 @@ opening guest order creation to the public.
 
 ## Orders and tracking
 
-The checkout saves the order before opening WhatsApp and includes the tracking
-link in the message. It stores a hash of the random token; the raw token is
-only returned to the buyer in the tracking URL.
+The checkout saves the order directly to Supabase and displays the tracking
+link. It stores a hash of the random token; the raw token is only returned to
+the buyer in the tracking URL. No WhatsApp handoff is used.
 
 Staff can change `orders.status` in the Supabase dashboard. The database adds
 a status-history row automatically and broadcasts it to the matching private

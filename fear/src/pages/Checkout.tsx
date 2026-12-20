@@ -2,15 +2,11 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { getProduct, CURRENCY } from "../data/products";
-import { CONTACT_NUMBERS } from "../data/site";
-import { buildWhatsAppLink } from "../lib/order";
 import { getSupabaseClient } from "../lib/supabase";
-
-const SEND_BUTTON_COLORS = ["bg-accent", "bg-accent-2"];
 
 interface CreateOrderResponse {
   trackingUrl: string;
-  whatsappMessage: string;
+  orderNumber: number | string;
 }
 
 function getOrderErrorMessage(error: unknown) {
@@ -38,6 +34,7 @@ export default function Checkout() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [orderError, setOrderError] = useState("");
   const [trackingUrl, setTrackingUrl] = useState("");
+  const [orderNumber, setOrderNumber] = useState<number | string | null>(null);
 
   const detailsComplete = name.trim() && phone.trim() && address.trim();
 
@@ -52,16 +49,9 @@ export default function Checkout() {
     );
   }
 
-  const handleSend = async (targetNumber: string) => {
+  const handleSubmitOrder = async () => {
     if (!detailsComplete || isSubmitting) return;
 
-    const whatsappWindow = window.open("about:blank", "_blank");
-    if (!whatsappWindow) {
-      setOrderError("Allow pop-ups to continue to WhatsApp.");
-      return;
-    }
-
-    whatsappWindow.opener = null;
     setIsSubmitting(true);
     setOrderError("");
 
@@ -86,18 +76,15 @@ export default function Checkout() {
       );
 
       if (error) throw new Error(error.message);
-      if (!data?.trackingUrl || !data.whatsappMessage) {
+      if (!data?.trackingUrl || !data.orderNumber) {
         throw new Error("The order service returned an incomplete response.");
       }
 
       setTrackingUrl(data.trackingUrl);
-      whatsappWindow.location.replace(
-        buildWhatsAppLink(targetNumber, data.whatsappMessage),
-      );
+      setOrderNumber(data.orderNumber);
       setSubmitted(true);
       clear();
     } catch (error) {
-      whatsappWindow.close();
       setOrderError(getOrderErrorMessage(error));
     } finally {
       setIsSubmitting(false);
@@ -108,11 +95,16 @@ export default function Checkout() {
     return (
       <div className="mx-auto max-w-lg px-5 py-24 text-center sm:px-8">
         <div className="mx-auto mb-6 h-16 w-16 rounded-full bg-accent-3" />
-        <h1 className="font-display text-3xl text-ink">Order sent</h1>
+        <h1 className="font-display text-3xl text-ink">Order placed</h1>
         <p className="mt-4 text-sm leading-relaxed text-muted">
-          Your order details opened in WhatsApp — send that message to
-          confirm. We'll reply there to arrange payment and delivery.
+          Your order has been saved. We’ll update its status as it is prepared
+          and delivered.
         </p>
+        {orderNumber && (
+          <p className="mt-4 text-sm font-semibold text-ink">
+            Order #{orderNumber}
+          </p>
+        )}
         {trackingUrl && (
           <a
             href={trackingUrl}
@@ -136,8 +128,8 @@ export default function Checkout() {
     <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8">
       <h1 className="font-display text-3xl text-ink">Checkout</h1>
       <p className="mt-2 max-w-lg text-sm text-muted">
-        There's no card payment yet — fill in your details, then send the
-        order to us on WhatsApp. We'll confirm payment and delivery there.
+        There’s no card payment yet. Place your order and use its tracking link
+        to follow updates.
       </p>
 
       <div className="mt-10 grid gap-10 md:grid-cols-2">
@@ -226,19 +218,14 @@ export default function Checkout() {
                 {orderError}
               </p>
             )}
-            {CONTACT_NUMBERS.map((c, i) => (
-              <button
-                key={c.number}
-                type="button"
-                disabled={!detailsComplete || isSubmitting}
-                onClick={() => handleSend(c.number)}
-                className={`rounded-full py-3 text-sm font-semibold text-white transition-transform enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 ${SEND_BUTTON_COLORS[i % SEND_BUTTON_COLORS.length]}`}
-              >
-                {isSubmitting
-                  ? "Saving your order..."
-                  : `Send order to ${c.label} (${c.number})`}
-              </button>
-            ))}
+            <button
+              type="button"
+              disabled={!detailsComplete || isSubmitting}
+              onClick={handleSubmitOrder}
+              className="rounded-full bg-accent py-3 text-sm font-semibold text-white transition-transform enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {isSubmitting ? "Saving your order..." : "Place order"}
+            </button>
           </div>
           {!detailsComplete && (
             <p className="text-xs text-muted">

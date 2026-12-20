@@ -8,14 +8,6 @@ const corsHeaders = {
 
 const allowedSizes = new Set(["S", "M", "L", "XL"]);
 
-interface OrderItemSnapshot {
-  product_name: string;
-  colorway: string;
-  size: string;
-  quantity: number;
-  line_total_minor: number;
-}
-
 function jsonResponse(status: number, body: unknown) {
   return new Response(JSON.stringify(body), {
     status,
@@ -33,11 +25,6 @@ async function sha256Hex(value: string) {
     new TextEncoder().encode(value),
   );
   return bytesToHex(new Uint8Array(digest));
-}
-
-function formatAmount(amountMinor: number, currency: string) {
-  const amount = (amountMinor / 100).toFixed(2);
-  return currency === "ZAR" ? `R${amount}` : `${currency} ${amount}`;
 }
 
 Deno.serve(async (request) => {
@@ -154,32 +141,8 @@ Deno.serve(async (request) => {
   }
 
   const trackingUrl = new URL(`track/${trackingToken}`, appBaseUrl).toString();
-  const orderItems = order.items as OrderItemSnapshot[];
-  const itemLines = orderItems
-    .map(
-      (item) =>
-        `• ${item.product_name} (${item.colorway}), size ${item.size} × ${item.quantity} — ${formatAmount(item.line_total_minor, order.currency)}`,
-    )
-    .join("\n");
-  const message = [
-    "Hi FEAR, I’d like to confirm this order:",
-    `Order #${order.order_number}`,
-    "",
-    itemLines,
-    "",
-    `Subtotal: ${formatAmount(order.subtotal_minor, order.currency)}`,
-    "",
-    `Name: ${name}`,
-    `Phone: ${phone}`,
-    `Delivery address: ${address}`,
-    notes ? `Notes: ${notes}` : "",
-    `Track your order: ${trackingUrl}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
   return jsonResponse(200, {
     trackingUrl,
-    whatsappMessage: message,
+    orderNumber: order.order_number,
   });
 });

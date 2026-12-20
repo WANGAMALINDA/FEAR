@@ -64,7 +64,7 @@ create table public.orders (
     check (status in ('pending', 'contacted', 'confirmed', 'fulfilled', 'cancelled')),
   payment_status text not null default 'unpaid'
     check (payment_status in ('unpaid', 'pending', 'paid', 'refunded')),
-  channel text not null default 'whatsapp'
+  channel text not null default 'website'
     check (channel in ('whatsapp', 'website', 'admin')),
   currency text not null default 'ZAR' check (currency ~ '^[A-Z]{3}$'),
   subtotal_minor integer not null check (subtotal_minor >= 0),

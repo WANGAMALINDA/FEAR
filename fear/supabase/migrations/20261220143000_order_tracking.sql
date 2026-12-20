@@ -2,6 +2,9 @@ alter table public.orders
   add column tracking_token_hash text;
 
 alter table public.orders
+  alter column channel set default 'website';
+
+alter table public.orders
   add constraint orders_tracking_token_hash_format
   check (
     tracking_token_hash is null
@@ -366,7 +369,7 @@ begin
     coalesce(v_currency, 'ZAR'),
     v_subtotal::integer,
     v_subtotal::integer,
-    'whatsapp'
+    'website'
   )
   returning id, order_number into v_order_id, v_order_number;
 
