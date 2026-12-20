@@ -31,9 +31,11 @@ Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and
 use; row-level security is still required. Never add a service-role key or a
 database connection string to frontend variables.
 
-For GitHub Pages builds, add repository Actions variables named
-`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The Pages workflow
-passes those values to Vite at build time.
+For GitHub Pages builds, the workflow uses the FEAR project's public URL and
+publishable key by default. Repository Actions variables named
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` can override them for a
+different project. The publishable key is intended for browser use; never put
+a service-role key or database connection string in these variables.
 
 ## Edge Functions
 
