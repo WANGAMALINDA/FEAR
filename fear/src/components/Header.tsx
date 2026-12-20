@@ -21,7 +21,10 @@ export default function Header({ onOpenCart }: HeaderProps) {
           FEAR
         </Link>
 
-        <nav className="hidden items-center gap-9 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink sm:flex">
+        <nav
+          aria-label="Main navigation"
+          className="hidden items-center gap-9 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink sm:flex"
+        >
           <Link to="/" className="transition-opacity hover:opacity-60">
             Shop
           </Link>
@@ -70,9 +73,19 @@ export default function Header({ onOpenCart }: HeaderProps) {
       </div>
 
       {menuOpen && (
-        <nav className="flex flex-col gap-4 border-t border-hairline px-5 py-5 text-xs font-semibold uppercase tracking-[0.12em] text-ink sm:hidden">
+        <nav
+          aria-label="Mobile navigation"
+          className="flex flex-col gap-4 border-t border-hairline bg-canvas px-5 py-5 text-xs font-semibold uppercase tracking-[0.12em] text-ink sm:hidden"
+        >
           <Link to="/" onClick={() => setMenuOpen(false)} className="hover:text-accent">
             Shop
+          </Link>
+          <Link
+            to="/#catalog"
+            onClick={() => setMenuOpen(false)}
+            className="hover:text-accent"
+          >
+            Collection
           </Link>
           <Link
             to="/#contact"
