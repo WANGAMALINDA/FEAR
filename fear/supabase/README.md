@@ -9,13 +9,20 @@ Run these scripts in the Supabase SQL Editor, in order:
 3. `migrations/20261220143000_order_tracking.sql`
 4. `migrations/20261220150000_customer_accounts.sql`
 5. `migrations/20261220151500_input_validation.sql`
+6. `migrations/20261220162000_random_order_numbers.sql`
 
-If the earlier scripts have already been applied, run only the new account
-and input-validation migrations. The seed script adds the products, size variants, prices, and
+If the earlier scripts have already been applied, run only the outstanding
+account, input-validation, and order-number migrations. The seed script adds
+the products, size variants, prices, and
 collection memberships used by the order function. Inventory is untracked
 until `stock_quantity` is set. Prices are integer minor units: R450.00 is
 `45000`.
 These scripts are one-time migrations; skip any that have already been applied.
+
+The order-number migration replaces sequential numbers with unique,
+cryptographically generated 10-digit numbers, and updates existing orders.
+Order numbers are references, not access credentials; tracking still requires
+the unguessable tracking token or the signed-in customer account.
 
 The tracking migration adds SHA-256 tracking-token hashes, status history,
 secure Realtime channel authorization, and the transactional
