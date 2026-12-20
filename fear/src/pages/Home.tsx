@@ -1,7 +1,13 @@
 import ProductGrid from "../components/ProductGrid";
 import featureImage from "../assets/images/crew-hoodie-black.png";
 
-export default function Home() {
+export default function Home({
+  showAllProducts,
+  onShowCatalogues,
+}: {
+  showAllProducts: boolean;
+  onShowCatalogues: () => void;
+}) {
   return (
     <>
     <section className="border-y border-hairline bg-[#ebe7e3]">
@@ -17,7 +23,11 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <ProductGrid />
+      <ProductGrid
+        key={showAllProducts ? "all-products" : "catalogues"}
+        showAllProducts={showAllProducts}
+        onShowCatalogues={onShowCatalogues}
+      />
       
     </>
   );

@@ -4,11 +4,24 @@ import { useCart } from "../context/CartContext";
 
 interface HeaderProps {
   onOpenCart: () => void;
+  onShowCatalogues: () => void;
+  onShowAllProducts: () => void;
 }
 
-export default function Header({ onOpenCart }: HeaderProps) {
+export default function Header({
+  onOpenCart,
+  onShowCatalogues,
+  onShowAllProducts,
+}: HeaderProps) {
   const { count } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
+  const scrollToFooter = () => {
+    setMenuOpen(false);
+    document.getElementById("contact")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur">
@@ -25,15 +38,27 @@ export default function Header({ onOpenCart }: HeaderProps) {
           aria-label="Main navigation"
           className="hidden items-center gap-9 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink sm:flex"
         >
-          <Link to="/" className="transition-opacity hover:opacity-60">
+          <Link
+            to="/#catalog"
+            onClick={onShowCatalogues}
+            className="transition-opacity hover:opacity-60"
+          >
             Shop
           </Link>
-          <Link to="/#catalog" className="transition-opacity hover:opacity-60">
-            Collection
+          <Link
+            to="/#catalog"
+            onClick={onShowAllProducts}
+            className="transition-opacity hover:opacity-60"
+          >
+            Collections
           </Link>
-          <Link to="/#contact" className="transition-opacity hover:opacity-60">
+          <button
+            type="button"
+            onClick={scrollToFooter}
+            className="transition-opacity hover:opacity-60"
+          >
             Contact
-          </Link>
+          </button>
         </nav>
 
         <div className="flex items-center gap-4">
@@ -77,23 +102,33 @@ export default function Header({ onOpenCart }: HeaderProps) {
           aria-label="Mobile navigation"
           className="flex flex-col gap-4 border-t border-hairline bg-canvas px-5 py-5 text-xs font-semibold uppercase tracking-[0.12em] text-ink sm:hidden"
         >
-          <Link to="/" onClick={() => setMenuOpen(false)} className="hover:text-accent">
+          <Link
+            to="/#catalog"
+            onClick={() => {
+              onShowCatalogues();
+              setMenuOpen(false);
+            }}
+            className="hover:text-accent"
+          >
             Shop
           </Link>
           <Link
             to="/#catalog"
-            onClick={() => setMenuOpen(false)}
+            onClick={() => {
+              onShowAllProducts();
+              setMenuOpen(false);
+            }}
             className="hover:text-accent"
           >
-            Collection
+            Collections
           </Link>
-          <Link
-            to="/#contact"
-            onClick={() => setMenuOpen(false)}
+          <button
+            type="button"
+            onClick={scrollToFooter}
             className="hover:text-accent"
           >
             Contact
-          </Link>
+          </button>
         </nav>
       )}
     </header>

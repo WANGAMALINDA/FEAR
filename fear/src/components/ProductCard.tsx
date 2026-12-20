@@ -7,9 +7,11 @@ const PANEL_COLORS = ["bg-[#ded8d1]", "bg-[#d5d4d0]", "bg-[#d9c7b9]", "bg-[#d1d0
 export default function ProductCard({
   product,
   index = 0,
+  showPrice = true,
 }: {
   product: Product;
   index?: number;
+  showPrice?: boolean;
 }) {
   const panelColor = PANEL_COLORS[index % PANEL_COLORS.length];
   const hasBackImage = product.backImage !== product.frontImage;
@@ -23,8 +25,10 @@ export default function ProductCard({
         <img
           src={product.frontImage}
           alt={`${product.name} — ${product.colorway}`}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
-            hasBackImage ? "group-hover:opacity-0" : ""
+          className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-in-out ${
+            hasBackImage
+              ? "group-hover:scale-[1.03] group-hover:opacity-0 group-focus-visible:opacity-0"
+              : ""
           }`}
           loading="lazy"
         />
@@ -32,7 +36,7 @@ export default function ProductCard({
           <img
             src={product.backImage}
             alt={`${product.name} — ${product.colorway}, detail`}
-            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 ease-in-out group-hover:opacity-100 group-focus-visible:opacity-100"
             loading="lazy"
           />
         )}
@@ -42,10 +46,12 @@ export default function ProductCard({
           <p className="text-sm font-semibold text-ink">{product.name}</p>
           <p className="mt-1 text-xs text-muted">{product.category} / {product.colorway}</p>
         </div>
-        <p className="whitespace-nowrap text-sm font-semibold text-ink">
-          {CURRENCY}
-          {product.price}
-        </p>
+        {showPrice && (
+          <p className="whitespace-nowrap text-sm font-semibold text-ink">
+            {CURRENCY}
+            {product.price}
+          </p>
+        )}
       </div>
     </Link>
   );

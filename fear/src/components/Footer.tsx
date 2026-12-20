@@ -2,7 +2,7 @@ import { CONTACT_NUMBERS, BRAND_NAME } from "../data/site";
 
 export default function Footer() {
   return (
-    <footer id="contact" className="border-t border-hairline bg-[#ebe7e3]">
+    <footer id="contact" className="scroll-mt-24 border-t border-hairline bg-[#ebe7e3]">
       <div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-8 lg:px-12 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-[1fr_1fr]">
           <div>
