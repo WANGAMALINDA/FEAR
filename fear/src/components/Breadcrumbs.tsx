@@ -52,7 +52,9 @@ export default function Breadcrumbs() {
   useEffect(() => {
     const schemaItems = getBreadcrumbs(pathname);
     const schemaId = "fear-breadcrumb-schema";
-    const existing = document.getElementById(schemaId);
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script#${schemaId}`,
+    );
     if (schemaItems.length < 2) {
       existing?.remove();
       return;

@@ -5,7 +5,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { getCatalogProducts, products as bundledProducts, setCatalogProducts } from "../data/products";
+import {
+  getCatalogProducts,
+  products as bundledProducts,
+  setCatalogProducts,
+} from "../data/products";
 import { supabase } from "../lib/supabase";
 import type { Category, Product, Size } from "../types";
 
@@ -61,10 +65,10 @@ function mapDatabaseProduct(row: DatabaseProduct): Product | null {
   const frontImage = row.front_image_path
     ? storage?.getPublicUrl(row.front_image_path).data.publicUrl
     : bundledProduct?.frontImage;
-  if (!frontImage) return null;
+  if (typeof frontImage !== "string" || frontImage.length === 0) return null;
 
-  const backImage = row.back_image_path
-    ? storage?.getPublicUrl(row.back_image_path).data.publicUrl
+  const backImage = row.back_image_path && storage
+    ? storage.getPublicUrl(row.back_image_path).data.publicUrl
     : bundledProduct?.backImage ?? frontImage;
 
   return {
@@ -89,6 +93,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     let active = true;
     const loadCatalog = async () => {
       if (!supabase) {
+        setCatalog(bundledProducts);
+        setCatalogProducts(bundledProducts);
         setError("Supabase is not configured. Showing the bundled catalog.");
         setLoading(false);
         return;
