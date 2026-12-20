@@ -10,6 +10,7 @@ import Checkout from "./pages/Checkout";
 import OrderTracking from "./pages/OrderTracking";
 import Login from "./pages/Login";
 import Orders from "./pages/Orders";
+import NotFound from "./pages/NotFound";
 import { CartProvider } from "./context/CartContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 
@@ -68,6 +69,7 @@ export default function App() {
               <Route path="/orders" element={<Orders />} />
               <Route path="/track/order/:orderId" element={<OrderTracking />} />
               <Route path="/track/:token" element={<OrderTracking />} />
+              <Route path="*" element={<NotFound />} />
             </Routes>
           </main>
           <Footer />
