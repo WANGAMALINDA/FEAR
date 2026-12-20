@@ -19,7 +19,7 @@ export default function ProductCard({
   return (
     <Link
       to={`/product/${product.id}`}
-      className="group block overflow-hidden"
+      className="group block overflow-hidden rounded-xl transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-4"
     >
       <div className={`relative aspect-[0.82] overflow-hidden rounded-xl ${panelColor}`}>
         <img

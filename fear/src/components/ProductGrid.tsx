@@ -126,7 +126,7 @@ export default function ProductGrid({
                 type="button"
                 onClick={() => setSelectedCatalogue(catalogue.id)}
                 aria-label={`Shop ${catalogue.title}`}
-                className={`group relative isolate aspect-[0.92] overflow-hidden text-left sm:aspect-[0.74] ${PANEL_COLORS[index % PANEL_COLORS.length]} focus-visible:outline-ink`}
+                className={`group relative isolate aspect-[0.92] overflow-hidden rounded-2xl text-left ring-1 ring-inset ring-ink/10 transition duration-500 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-4 sm:aspect-[0.74] ${PANEL_COLORS[index % PANEL_COLORS.length]}`}
               >
                 {cover && (
                   <img

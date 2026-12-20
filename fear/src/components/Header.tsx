@@ -24,6 +24,8 @@ export default function Header({
       block: "start",
     });
   };
+  const navItemClass =
+    "relative py-2 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-ink after:transition-transform hover:text-accent-2 hover:after:scale-x-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-4";
 
   return (
     <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur">
@@ -43,24 +45,24 @@ export default function Header({
           <Link
             to="/#catalog"
             onClick={onShowCatalogues}
-            className="transition-opacity hover:opacity-60"
+            className={navItemClass}
           >
             Shop
           </Link>
           <Link
             to="/#catalog"
             onClick={onShowAllProducts}
-            className="transition-opacity hover:opacity-60"
+            className={navItemClass}
           >
             Collections
           </Link>
-          <Link to={user ? "/orders" : "/login"} className="transition-opacity hover:opacity-60">
+          <Link to={user ? "/orders" : "/login"} className={navItemClass}>
             {user ? "Orders" : "Sign in"}
           </Link>
           <button
             type="button"
             onClick={scrollToFooter}
-            className="transition-opacity hover:opacity-60"
+            className={navItemClass}
           >
             Contact
           </button>
@@ -70,7 +72,7 @@ export default function Header({
           <button
             type="button"
             onClick={onOpenCart}
-            className="relative text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-opacity hover:opacity-60"
+            className="relative py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors hover:text-accent-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-4"
             aria-label="Open cart"
           >
             Cart
@@ -83,7 +85,7 @@ export default function Header({
 
           <button
             type="button"
-            className="flex flex-col justify-center gap-1.5 sm:hidden"
+            className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1.5 rounded-full transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 sm:hidden"
             aria-label="Toggle menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((v) => !v)}
@@ -105,7 +107,7 @@ export default function Header({
       {menuOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="flex flex-col gap-4 border-t border-hairline bg-canvas px-5 py-5 text-xs font-semibold uppercase tracking-[0.12em] text-ink sm:hidden"
+          className="flex flex-col gap-1 border-t border-hairline bg-canvas px-5 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink sm:hidden"
         >
           <Link
             to="/#catalog"
@@ -113,7 +115,7 @@ export default function Header({
               onShowCatalogues();
               setMenuOpen(false);
             }}
-            className="hover:text-accent"
+            className="rounded-lg px-3 py-3 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
           >
             Shop
           </Link>
@@ -123,21 +125,21 @@ export default function Header({
               onShowAllProducts();
               setMenuOpen(false);
             }}
-            className="hover:text-accent"
+            className="rounded-lg px-3 py-3 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
           >
             Collections
           </Link>
           <Link
             to={user ? "/orders" : "/login"}
             onClick={() => setMenuOpen(false)}
-            className="hover:text-accent"
+            className="rounded-lg px-3 py-3 transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
           >
             {user ? "Orders" : "Sign in"}
           </Link>
           <button
             type="button"
             onClick={scrollToFooter}
-            className="hover:text-accent"
+            className="rounded-lg px-3 py-3 text-left transition-colors hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
           >
             Contact
           </button>

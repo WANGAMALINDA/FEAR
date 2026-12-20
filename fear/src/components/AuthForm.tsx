@@ -67,7 +67,7 @@ export default function AuthForm({
       <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit}>
         {mode === "sign-up" && (
           <>
-            <label className="flex flex-col gap-1.5 text-sm text-muted">
+            <label className="flex flex-col gap-2 text-sm font-medium text-ink/80">
               Full name
               <input
                 type="text"
@@ -76,10 +76,10 @@ export default function AuthForm({
                 onChange={(event) => setFullName(event.target.value)}
                 required
                 maxLength={120}
-                className="rounded-xl border-2 border-hairline bg-surface px-3 py-2 text-ink outline-none focus:border-accent"
+                className="rounded-lg border border-hairline bg-canvas px-4 py-3 text-ink outline-none transition focus:border-ink focus:ring-2 focus:ring-ink/10"
               />
             </label>
-            <label className="flex flex-col gap-1.5 text-sm text-muted">
+            <label className="flex flex-col gap-2 text-sm font-medium text-ink/80">
               Phone number (optional)
               <input
                 type="tel"
@@ -87,13 +87,13 @@ export default function AuthForm({
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
                 maxLength={40}
-                className="rounded-xl border-2 border-hairline bg-surface px-3 py-2 text-ink outline-none focus:border-accent"
+                className="rounded-lg border border-hairline bg-canvas px-4 py-3 text-ink outline-none transition focus:border-ink focus:ring-2 focus:ring-ink/10"
               />
             </label>
           </>
         )}
 
-        <label className="flex flex-col gap-1.5 text-sm text-muted">
+        <label className="flex flex-col gap-2 text-sm font-medium text-ink/80">
           Email
           <input
             type="email"
@@ -102,11 +102,11 @@ export default function AuthForm({
             onChange={(event) => setEmail(event.target.value)}
             required
             maxLength={254}
-            className="rounded-xl border-2 border-hairline bg-surface px-3 py-2 text-ink outline-none focus:border-accent"
+            className="rounded-lg border border-hairline bg-canvas px-4 py-3 text-ink outline-none transition focus:border-ink focus:ring-2 focus:ring-ink/10"
           />
         </label>
 
-        <label className="flex flex-col gap-1.5 text-sm text-muted">
+        <label className="flex flex-col gap-2 text-sm font-medium text-ink/80">
           Password
           <input
             type="password"
@@ -115,14 +115,18 @@ export default function AuthForm({
             onChange={(event) => setPassword(event.target.value)}
             minLength={8}
             required
-            className="rounded-xl border-2 border-hairline bg-surface px-3 py-2 text-ink outline-none focus:border-accent"
+            className="rounded-lg border border-hairline bg-canvas px-4 py-3 text-ink outline-none transition focus:border-ink focus:ring-2 focus:ring-ink/10"
           />
         </label>
 
         {(error || authError || message) && (
           <p
             role={error || authError ? "alert" : "status"}
-            className={`text-sm ${error || authError ? "text-accent" : "text-muted"}`}
+            className={`rounded-lg border px-3 py-2.5 text-sm ${
+              error || authError
+                ? "border-accent-3 bg-accent-3/30 text-ink"
+                : "border-hairline bg-canvas text-muted"
+            }`}
           >
             {error || authError || message}
           </p>
@@ -131,7 +135,7 @@ export default function AuthForm({
         <button
           type="submit"
           disabled={busy}
-          className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-canvas transition-opacity hover:opacity-80 disabled:cursor-wait disabled:opacity-50"
+          className="rounded-full bg-ink px-6 py-3 text-sm font-semibold text-canvas transition duration-300 hover:-translate-y-0.5 hover:bg-accent-2 disabled:cursor-wait disabled:opacity-50"
         >
           {busy
             ? "Please wait..."
@@ -144,7 +148,7 @@ export default function AuthForm({
       <button
         type="button"
         onClick={switchMode}
-        className="mt-5 text-sm text-muted underline underline-offset-4 hover:text-ink"
+        className="mt-5 rounded-sm text-sm text-muted underline decoration-hairline underline-offset-4 transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-4"
       >
         {mode === "sign-in"
           ? "New here? Create an account"
