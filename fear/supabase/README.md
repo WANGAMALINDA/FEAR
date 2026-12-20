@@ -1,34 +1,78 @@
-# FEAR Supabase database
+# FEAR Supabase setup
 
-Run `schema.sql` in the Supabase project's SQL Editor to create the store
-schema and the public `product-images` Storage bucket.
+## Database setup
 
-## Tables
+Run these scripts in the Supabase SQL Editor, in order:
 
-- `categories` and `products` describe the catalog. Product slugs match the
-  existing IDs in `src/data/products.ts`.
-- `product_variants` stores size-specific SKU, price, and optional inventory.
-  Prices use integer minor units, so R450.00 is stored as `45000`. A null
-  `stock_quantity` means inventory is not being tracked.
-- `collections` and `collection_products` represent the six homepage
-  catalogues and their products. The six catalogue records are seeded as
-  unpublished drafts; add their products and cover image paths before
-  publishing them.
-- `orders` and `order_items` are designed for future order recording and keep
-  product/price snapshots so later catalog changes do not rewrite past orders.
+1. `schema.sql`
+2. `seed_catalog.sql`
+3. `migrations/20261220143000_order_tracking.sql`
 
-Product image columns contain object paths in the `product-images` bucket.
-Upload the front and back image files there before setting those paths.
+If `schema.sql` has already been applied, run steps 2 and 3. The seed script
+adds the products, size variants, prices, and collection memberships used by
+the order function. Inventory is untracked until `stock_quantity` is set.
+Prices are integer minor units: R450.00 is `45000`.
 
-## Access and checkout
+The migration adds SHA-256 tracking-token hashes, status history, secure
+Realtime channel authorization, and the transactional `create_store_order`
+function. It does not expose customer/order rows to anonymous clients.
 
-Anonymous visitors can read active catalog data and public product images.
-Catalog writes and order administration require an authenticated user whose
-trusted `app_metadata.role` is `admin`.
+## Local frontend configuration
 
-Order tables have no anonymous access policy because they contain customer
-contact and delivery details. The current site still sends checkout through
-WhatsApp and does not write orders to Supabase. If order persistence is added,
-create orders through a Supabase Edge Function or another trusted server-side
-endpoint that validates variant availability and calculates prices. Never put
-the Supabase service-role key in the browser.
+Copy `.env.example` to `.env.local` and set `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_PUBLISHABLE_KEY`. The publishable key is intended for browser
+use; row-level security is still required. Never add a service-role key or a
+database connection string to frontend variables.
+
+For GitHub Pages builds, add repository Actions variables named
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The Pages workflow
+passes those values to Vite at build time.
+
+## Edge Functions
+
+From the `fear` directory, link the Supabase CLI to this project, then deploy
+`create-order` and `track-order`. Set the Edge Function secret
+`PUBLIC_APP_URL` to the deployed site URL, including its `/FEAR/` base path.
+Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge
+Functions; the service-role key must remain server-side.
+
+To deploy from a machine with Supabase CLI access:
+
+```sh
+npm install --save-dev supabase
+npx supabase login
+npx supabase link --project-ref uafrtiyofkepbwarpgoh
+npx supabase secrets set PUBLIC_APP_URL=https://wangamalinda.github.io/FEAR/
+npx supabase functions deploy create-order
+npx supabase functions deploy track-order
+```
+
+Apply the SQL scripts in the order above before deploying. CLI login uses your
+Supabase account; do not paste access tokens or database passwords into the
+repository or chat.
+
+These guest functions have JWT verification disabled in `config.toml`. The
+order function validates each request and calculates prices from
+`product_variants`; the tracking function accepts only the 256-bit tracking
+token and returns sanitized status data. Add a CAPTCHA or rate limit before
+opening guest order creation to the public.
+
+## Orders and tracking
+
+The checkout saves the order before opening WhatsApp and includes the tracking
+link in the message. It stores a hash of the random token; the raw token is
+only returned to the buyer in the tracking URL.
+
+Staff can change `orders.status` in the Supabase dashboard. The database adds
+a status-history row automatically and broadcasts it to the matching private
+Realtime channel. `admin_update_order_status` also supports an optional
+customer-facing message for a future admin UI.
+
+`order_status_events` contains only tracking-safe fields. Order contact,
+address, and item records remain protected by the existing admin-only RLS
+policies. Do not add anonymous read access to `orders` or
+`order_status_events`.
+
+The product listing images are still bundled with the frontend. The optional
+`front_image_path` and `back_image_path` columns are for a later move to the
+public `product-images` Storage bucket.

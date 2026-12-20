@@ -6,6 +6,7 @@ import CartDrawer from "./components/CartDrawer";
 import Home from "./pages/Home";
 import ProductDetail from "./pages/ProductDetail";
 import Checkout from "./pages/Checkout";
+import OrderTracking from "./pages/OrderTracking";
 import { CartProvider } from "./context/CartContext";
 
 export default function App() {
@@ -33,6 +34,7 @@ export default function App() {
             />
             <Route path="/product/:id" element={<ProductDetail />} />
             <Route path="/checkout" element={<Checkout />} />
+            <Route path="/track/:token" element={<OrderTracking />} />
           </Routes>
         </main>
         <Footer />

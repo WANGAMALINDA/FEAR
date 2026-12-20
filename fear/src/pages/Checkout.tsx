@@ -3,9 +3,28 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { getProduct, CURRENCY } from "../data/products";
 import { CONTACT_NUMBERS } from "../data/site";
-import { formatOrderMessage, buildWhatsAppLink } from "../lib/order";
+import { buildWhatsAppLink } from "../lib/order";
+import { getSupabaseClient } from "../lib/supabase";
 
 const SEND_BUTTON_COLORS = ["bg-accent", "bg-accent-2"];
+
+interface CreateOrderResponse {
+  trackingUrl: string;
+  whatsappMessage: string;
+}
+
+function getOrderErrorMessage(error: unknown) {
+  if (
+    error instanceof Error &&
+    error.message.includes("Failed to send a request to the Edge Function")
+  ) {
+    return "Could not reach the order service. Deploy the create-order Edge Function and check your connection.";
+  }
+
+  return error instanceof Error
+    ? error.message
+    : "The order could not be saved. Please try again.";
+}
 
 export default function Checkout() {
   const { lines, subtotal, clear } = useCart();
@@ -16,6 +35,9 @@ export default function Checkout() {
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState("");
+  const [trackingUrl, setTrackingUrl] = useState("");
 
   const detailsComplete = name.trim() && phone.trim() && address.trim();
 
@@ -30,17 +52,56 @@ export default function Checkout() {
     );
   }
 
-  const message = formatOrderMessage(
-    lines,
-    { name, phone, address, notes },
-    subtotal
-  );
+  const handleSend = async (targetNumber: string) => {
+    if (!detailsComplete || isSubmitting) return;
 
-  const handleSend = (targetNumber: string) => {
-    if (!detailsComplete) return;
-    window.open(buildWhatsAppLink(targetNumber, message), "_blank");
-    setSubmitted(true);
-    clear();
+    const whatsappWindow = window.open("about:blank", "_blank");
+    if (!whatsappWindow) {
+      setOrderError("Allow pop-ups to continue to WhatsApp.");
+      return;
+    }
+
+    whatsappWindow.opener = null;
+    setIsSubmitting(true);
+    setOrderError("");
+
+    try {
+      const { data, error } = await getSupabaseClient().functions.invoke<CreateOrderResponse>(
+        "create-order",
+        {
+          body: {
+            customer: {
+              name: name.trim(),
+              phone: phone.trim(),
+              address: address.trim(),
+              notes: notes.trim(),
+            },
+            items: lines.map((line) => ({
+              product_slug: line.productId,
+              size: line.size,
+              quantity: line.quantity,
+            })),
+          },
+        },
+      );
+
+      if (error) throw new Error(error.message);
+      if (!data?.trackingUrl || !data.whatsappMessage) {
+        throw new Error("The order service returned an incomplete response.");
+      }
+
+      setTrackingUrl(data.trackingUrl);
+      whatsappWindow.location.replace(
+        buildWhatsAppLink(targetNumber, data.whatsappMessage),
+      );
+      setSubmitted(true);
+      clear();
+    } catch (error) {
+      whatsappWindow.close();
+      setOrderError(getOrderErrorMessage(error));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (submitted) {
@@ -52,6 +113,14 @@ export default function Checkout() {
           Your order details opened in WhatsApp — send that message to
           confirm. We'll reply there to arrange payment and delivery.
         </p>
+        {trackingUrl && (
+          <a
+            href={trackingUrl}
+            className="mt-5 inline-block text-sm font-semibold text-ink underline underline-offset-4"
+          >
+            Track your order
+          </a>
+        )}
         <button
           type="button"
           onClick={() => navigate("/")}
@@ -106,6 +175,7 @@ export default function Checkout() {
         <form
           className="flex flex-col gap-4"
           onSubmit={(e) => e.preventDefault()}
+          aria-busy={isSubmitting}
         >
           <label className="flex flex-col gap-1.5 text-sm text-muted">
             Full name
@@ -151,15 +221,22 @@ export default function Checkout() {
           </label>
 
           <div className="mt-2 flex flex-col gap-2">
+            {orderError && (
+              <p role="alert" className="text-sm text-accent">
+                {orderError}
+              </p>
+            )}
             {CONTACT_NUMBERS.map((c, i) => (
               <button
                 key={c.number}
                 type="button"
-                disabled={!detailsComplete}
+                disabled={!detailsComplete || isSubmitting}
                 onClick={() => handleSend(c.number)}
                 className={`rounded-full py-3 text-sm font-semibold text-white transition-transform enabled:hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40 ${SEND_BUTTON_COLORS[i % SEND_BUTTON_COLORS.length]}`}
               >
-                Send order to {c.label} ({c.number})
+                {isSubmitting
+                  ? "Saving your order..."
+                  : `Send order to ${c.label} (${c.number})`}
               </button>
             ))}
           </div>
