@@ -1,4 +1,5 @@
 import type { CartLine } from '../types'
+import { getProduct } from '../data/products'
 
 // Store contact numbers. International format, no leading zero, no "+".
 export const ORDER_CONTACTS = [
@@ -14,11 +15,15 @@ export function buildOrderMessage(lines: CartLine[], subtotal: number) {
   const header = 'Hi FEAR, I\'d like to order:'
   const items = lines
     .map(
-      (l) =>
-        `• ${l.productName} — ${l.color}, size ${l.size} x${l.quantity} — ${formatCurrency(
-          l.price * l.quantity,
-        )}`,
+      (line) => {
+        const product = getProduct(line.productId)
+        if (!product) return null
+        return `• ${product.name} — ${product.colorway}, size ${line.size} x${line.quantity} — ${formatCurrency(
+          product.price * line.quantity,
+        )}`
+      },
     )
+    .filter(Boolean)
     .join('\n')
   const footer = `Subtotal: ${formatCurrency(subtotal)}\n\nName:\nDelivery address:`
   return [header, items, footer].join('\n\n')

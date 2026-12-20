@@ -1,5 +1,20 @@
 # React + TypeScript + Vite
 
+## Run locally
+
+```sh
+cd fear
+npm ci
+npm run dev
+```
+
+## GitHub Pages
+
+The GitHub Actions workflow deploys the site to GitHub Pages when changes are
+pushed to `main`. In the repository settings, set **Pages → Build and
+deployment → Source** to **GitHub Actions**. The production URL is
+`https://wangamalinda.github.io/FEAR/`.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
