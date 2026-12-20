@@ -1,0 +1,11 @@
+# GitHub Pages project sites serve this at /FEAR/robots.txt.
+# Search engines require robots.txt at the host root; copy this file to
+# https://wangamalinda.github.io/robots.txt for these rules to take effect.
+User-agent: *
+Allow: /FEAR/
+Disallow: /FEAR/checkout
+Disallow: /FEAR/login
+Disallow: /FEAR/orders
+Disallow: /FEAR/track/
+
+Sitemap: https://wangamalinda.github.io/FEAR/sitemap.xml

@@ -4,3 +4,4 @@ export const CONTACT_NUMBERS = [
 ] as const;
 
 export const BRAND_NAME = "FEAR";
+export const SITE_URL = "https://wangamalinda.github.io/FEAR/";

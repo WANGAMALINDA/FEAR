@@ -35,7 +35,7 @@ export default function ProductCard({
         {hasBackImage && (
           <img
             src={product.backImage}
-            alt={`${product.name} — ${product.colorway}, detail`}
+            alt={`${product.name} — ${product.colorway}, back view`}
             className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 ease-in-out group-hover:opacity-100 group-focus-visible:opacity-100"
             loading="lazy"
           />

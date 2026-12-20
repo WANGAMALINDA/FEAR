@@ -32,11 +32,11 @@ export default function Header({
       <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
         <Link
           to="/"
+          aria-label="FEAR."
           className="inline-flex items-baseline text-xl font-bold tracking-[-0.04em] text-ink transition-opacity hover:opacity-60"
           onClick={() => setMenuOpen(false)}
         >
-          <span>FEAR</span>
-          <span className="text-red-500">.</span>
+          <span>FEAR</span><span className="text-red-500">.</span>
         </Link>
 
         <nav

@@ -53,7 +53,7 @@ export default function CartDrawer({ open, onClose }: CartDrawerProps) {
                   <li key={`${item.productId}-${item.size}`} className="flex gap-3">
                     <img
                       src={product.frontImage}
-                      alt={product.name}
+                      alt={`${product.name}, ${product.colorway}`}
                       className="h-20 w-16 flex-shrink-0 rounded-lg border-2 border-ink object-cover"
                     />
                     <div className="flex flex-1 flex-col">

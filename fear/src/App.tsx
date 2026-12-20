@@ -11,6 +11,11 @@ import OrderTracking from "./pages/OrderTracking";
 import Login from "./pages/Login";
 import Orders from "./pages/Orders";
 import NotFound from "./pages/NotFound";
+import FAQ from "./pages/FAQ";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
+import RouteMeta from "./components/RouteMeta";
+import Breadcrumbs from "./components/Breadcrumbs";
 import { CartProvider } from "./context/CartContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 
@@ -47,12 +52,14 @@ export default function App() {
     <AuthProvider>
       <CartProvider>
         <div className="flex min-h-screen flex-col bg-ground text-ink">
+          <RouteMeta />
           <Header
             onOpenCart={() => setCartOpen(true)}
             onShowCatalogues={() => setShowAllProducts(false)}
             onShowAllProducts={() => setShowAllProducts(true)}
           />
           <main className="flex-1">
+            <Breadcrumbs />
             <Routes>
               <Route
                 path="/"
@@ -67,6 +74,9 @@ export default function App() {
               <Route path="/checkout" element={<Checkout />} />
               <Route path="/login" element={<Login />} />
               <Route path="/orders" element={<Orders />} />
+              <Route path="/faq" element={<FAQ />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
               <Route path="/track/order/:orderId" element={<OrderTracking />} />
               <Route path="/track/:token" element={<OrderTracking />} />
               <Route path="*" element={<NotFound />} />

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { getProduct, products, CURRENCY } from "../data/products";
 import type { Size } from "../types";
 import { useCart } from "../context/CartContext";
+import ShareLinks from "../components/ShareLinks";
 
 const SIZE_ACCENT = "bg-accent-2";
 
@@ -51,7 +52,7 @@ export default function ProductDetail() {
           <figure className="relative col-span-2 overflow-hidden rounded-2xl bg-accent-3 sm:col-span-1">
             <img
               src={product.frontImage}
-              alt={`${product.name} front`}
+              alt={`${product.colorway} ${product.name}, front view`}
               className="h-full w-full object-cover"
             />
           </figure>
@@ -59,7 +60,7 @@ export default function ProductDetail() {
             <figure className="relative col-span-2 overflow-hidden rounded-2xl bg-accent-4 sm:col-span-1">
               <img
                 src={product.backImage}
-                alt={`${product.name} detail`}
+                alt={`${product.colorway} ${product.name}, back view`}
                 className="h-full w-full object-cover"
               />
             </figure>
@@ -78,6 +79,7 @@ export default function ProductDetail() {
           <p className="mt-6 max-w-md text-sm leading-relaxed text-muted">
             {product.description}
           </p>
+          <ShareLinks title={`${product.name} — ${product.colorway} | FEAR Clothing`} />
 
           <fieldset className="mt-8">
             <p className="mb-3 text-sm font-semibold text-ink">Size</p>
@@ -139,7 +141,7 @@ export default function ProductDetail() {
                 >
                   <img
                     src={p.frontImage}
-                    alt={p.name}
+                    alt={`${p.colorway} ${p.name}`}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
                   />
                 </figure>

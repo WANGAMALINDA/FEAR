@@ -22,7 +22,7 @@ export default function Hero() {
           </a>
         </div>
         <div className="relative min-h-[440px] overflow-hidden bg-[#d9d3cd] lg:min-h-[650px]">
-          <img src={heroImage} alt="FEAR Crew hoodie collection" className="h-full w-full object-cover object-center mix-blend-multiply transition-transform duration-700 hover:scale-[1.03]" />
+          <img src={heroImage} alt="Back view of a black FEAR graphic tee" className="h-full w-full object-cover object-center mix-blend-multiply transition-transform duration-700 hover:scale-[1.03]" />
           <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-ink sm:bottom-8 sm:left-10 sm:right-10">
             <span>New arrivals</span>
           </div>
@@ -31,7 +31,7 @@ export default function Hero() {
       <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-3 px-5 py-4 sm:grid-cols-4 sm:px-8 lg:px-12">
         {[heroImage, detailImage, essentialsImage, outerwearImage].map((image, index) => (
           <a key={image} href="#catalog" className="group relative aspect-[1.35] overflow-hidden rounded-xl bg-surface">
-            <img src={image} alt="Shop FEAR collection" className="h-full w-full object-cover mix-blend-multiply transition-transform duration-500 group-hover:scale-105" />
+            <img src={image} alt={`${["Graphic tees", "Labyrinth tees", "Requiem tees", "Bench hoodies"][index]} from FEAR`} className="h-full w-full object-cover mix-blend-multiply transition-transform duration-500 group-hover:scale-105" />
             <span className="absolute bottom-3 left-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink">{["Hoodies", "Tees", "Essentials", "Outerwear"][index]}</span>
           </a>
         ))}
