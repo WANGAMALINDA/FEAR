@@ -39,12 +39,16 @@ Deno.serve(async (request) => {
     return jsonResponse(500, { error: "Tracking service is not configured." });
   }
 
-  let body: { token?: unknown; orderId?: unknown };
+  let rawBody: unknown;
   try {
-    body = await request.json();
+    rawBody = await request.json();
   } catch {
     return jsonResponse(400, { error: "Invalid tracking link." });
   }
+  if (typeof rawBody !== "object" || rawBody === null || Array.isArray(rawBody)) {
+    return jsonResponse(400, { error: "Invalid tracking link." });
+  }
+  const body = rawBody as { token?: unknown; orderId?: unknown };
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },

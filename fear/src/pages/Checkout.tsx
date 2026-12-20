@@ -196,6 +196,8 @@ export default function Checkout() {
               value={name ?? profile?.full_name ?? ""}
               onChange={(e) => setName(e.target.value)}
               required
+              maxLength={120}
+              autoComplete="name"
               className="rounded-xl border-2 border-hairline bg-surface px-3 py-2 text-ink outline-none focus:border-accent"
             />
           </label>
@@ -207,6 +209,8 @@ export default function Checkout() {
               value={phone ?? profile?.phone ?? ""}
               onChange={(e) => setPhone(e.target.value)}
               required
+              maxLength={40}
+              autoComplete="tel"
               className="rounded-xl border-2 border-hairline bg-surface px-3 py-2 text-ink outline-none focus:border-accent"
             />
           </label>
@@ -217,6 +221,8 @@ export default function Checkout() {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               required
+              maxLength={1000}
+              autoComplete="street-address"
               rows={3}
               className="rounded-xl border-2 border-hairline bg-surface px-3 py-2 text-ink outline-none focus:border-accent"
             />
@@ -227,6 +233,7 @@ export default function Checkout() {
             <textarea
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
+              maxLength={1000}
               rows={2}
               className="rounded-xl border-2 border-hairline bg-surface px-3 py-2 text-ink outline-none focus:border-accent"
             />

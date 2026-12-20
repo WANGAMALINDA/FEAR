@@ -27,6 +27,35 @@ async function sha256Hex(value: string) {
   return bytesToHex(new Uint8Array(digest));
 }
 
+function normalizeTextInput(
+  value: unknown,
+  maxLength: number,
+  allowLineBreaks: boolean,
+  allowEmpty = false,
+) {
+  if (typeof value !== "string") return null;
+  const normalized = value.normalize("NFC").trim();
+  let hasForbiddenControl = false;
+  for (const character of normalized) {
+    const code = character.charCodeAt(0);
+    if (
+      (code <= 31 || code === 127) &&
+      !(allowLineBreaks && (code === 9 || code === 10 || code === 13))
+    ) {
+      hasForbiddenControl = true;
+      break;
+    }
+  }
+  if (
+    (!normalized && !allowEmpty) ||
+    normalized.length > maxLength ||
+    hasForbiddenControl
+  ) {
+    return null;
+  }
+  return normalized;
+}
+
 Deno.serve(async (request) => {
   if (request.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -42,7 +71,17 @@ Deno.serve(async (request) => {
     return jsonResponse(500, { error: "Order service is not configured." });
   }
 
-  let body: {
+  let rawBody: unknown;
+  try {
+    rawBody = await request.json();
+  } catch {
+    return jsonResponse(400, { error: "Invalid request body." });
+  }
+  if (typeof rawBody !== "object" || rawBody === null || Array.isArray(rawBody)) {
+    return jsonResponse(400, { error: "Invalid request body." });
+  }
+
+  const body = rawBody as {
     customer?: {
       name?: unknown;
       phone?: unknown;
@@ -51,28 +90,19 @@ Deno.serve(async (request) => {
     };
     items?: unknown;
   };
-  try {
-    body = await request.json();
-  } catch {
-    return jsonResponse(400, { error: "Invalid request body." });
-  }
-
   const customer = body.customer;
-  const name = typeof customer?.name === "string" ? customer.name.trim() : "";
-  const phone = typeof customer?.phone === "string" ? customer.phone.trim() : "";
-  const address =
-    typeof customer?.address === "string" ? customer.address.trim() : "";
-  const notes =
-    typeof customer?.notes === "string" ? customer.notes.trim() : "";
+  const name = normalizeTextInput(customer?.name, 120, false);
+  const phone = normalizeTextInput(customer?.phone, 40, false);
+  const address = normalizeTextInput(customer?.address, 1000, true);
+  const notes = normalizeTextInput(customer?.notes ?? "", 1000, true, true);
 
   if (
     !name ||
-    name.length > 120 ||
     !phone ||
-    phone.length > 40 ||
+    !/^[+0-9().\s-]+$/.test(phone) ||
+    phone.replace(/\D/g, "").length < 6 ||
     !address ||
-    address.length > 1000 ||
-    notes.length > 1000
+    notes === null
   ) {
     return jsonResponse(400, { error: "Check the customer details and try again." });
   }
@@ -82,14 +112,22 @@ Deno.serve(async (request) => {
   }
 
   const items = [];
-  for (const item of body.items) {
+  for (const rawItem of body.items as unknown[]) {
     if (
-      typeof item !== "object" ||
-      item === null ||
+      typeof rawItem !== "object" ||
+      rawItem === null ||
+      Array.isArray(rawItem)
+    ) {
+      return jsonResponse(400, { error: "One or more cart items are invalid." });
+    }
+
+    const item = rawItem as Record<string, unknown>;
+    if (
       typeof item.product_slug !== "string" ||
       !/^[a-z0-9-]{1,100}$/.test(item.product_slug) ||
       typeof item.size !== "string" ||
       !allowedSizes.has(item.size) ||
+      typeof item.quantity !== "number" ||
       !Number.isInteger(item.quantity) ||
       item.quantity < 1 ||
       item.quantity > 10

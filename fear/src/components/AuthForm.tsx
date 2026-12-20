@@ -101,6 +101,7 @@ export default function AuthForm({
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
+            maxLength={254}
             className="rounded-xl border-2 border-hairline bg-surface px-3 py-2 text-ink outline-none focus:border-accent"
           />
         </label>

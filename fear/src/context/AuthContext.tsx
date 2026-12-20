@@ -42,6 +42,14 @@ function metadataString(user: User, key: string) {
   return typeof value === "string" ? value : "";
 }
 
+function hasControlCharacters(value: string) {
+  for (const character of value) {
+    const code = character.charCodeAt(0);
+    if (code <= 31 || code === 127) return true;
+  }
+  return false;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -160,12 +168,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     email,
     password,
   ) => {
+    const normalizedName = fullName.normalize("NFC").trim();
+    const normalizedPhone = phone.normalize("NFC").trim();
+    const normalizedEmail = email.trim();
+
+    if (
+      !normalizedName ||
+      normalizedName.length > 120 ||
+      hasControlCharacters(normalizedName)
+    ) {
+      return { error: "Enter a valid name (up to 120 characters).", needsEmailConfirmation: false };
+    }
+    if (
+      normalizedPhone.length > 40 ||
+      (normalizedPhone &&
+        (!/^[+0-9().\s-]+$/.test(normalizedPhone) ||
+          normalizedPhone.replace(/\D/g, "").length < 6))
+    ) {
+      return { error: "Enter a valid phone number.", needsEmailConfirmation: false };
+    }
+    if (!normalizedEmail || normalizedEmail.length > 254) {
+      return { error: "Enter a valid email address.", needsEmailConfirmation: false };
+    }
+    if (password.length < 8) {
+      return { error: "Password must be at least 8 characters.", needsEmailConfirmation: false };
+    }
+
     try {
       const { data, error } = await getSupabaseClient().auth.signUp({
-        email: email.trim(),
+        email: normalizedEmail,
         password,
         options: {
-          data: { full_name: fullName.trim(), phone: phone.trim() },
+          emailRedirectTo: new URL(
+            import.meta.env.BASE_URL,
+            window.location.origin,
+          ).toString(),
+          data: { full_name: normalizedName, phone: normalizedPhone },
         },
       });
       return {

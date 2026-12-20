@@ -8,12 +8,14 @@ Run these scripts in the Supabase SQL Editor, in order:
 2. `seed_catalog.sql`
 3. `migrations/20261220143000_order_tracking.sql`
 4. `migrations/20261220150000_customer_accounts.sql`
+5. `migrations/20261220151500_input_validation.sql`
 
 If the earlier scripts have already been applied, run only the new account
-migration. The seed script adds the products, size variants, prices, and
+and input-validation migrations. The seed script adds the products, size variants, prices, and
 collection memberships used by the order function. Inventory is untracked
 until `stock_quantity` is set. Prices are integer minor units: R450.00 is
 `45000`.
+These scripts are one-time migrations; skip any that have already been applied.
 
 The tracking migration adds SHA-256 tracking-token hashes, status history,
 secure Realtime channel authorization, and the transactional
@@ -35,8 +37,11 @@ passes those values to Vite at build time.
 
 ## Edge Functions
 
-In Supabase Authentication settings, enable the email provider and configure
-whether new accounts require email confirmation. From the `fear` directory,
+The hosted project has email/password signups enabled with email confirmation
+required. Its Site URL is `https://wangamalinda.github.io/FEAR/`; the allowed
+redirects include that URL and `http://localhost:5173/FEAR/`. If the Pages
+domain changes, update Authentication > URL Configuration. Signup confirmation
+returns to the current app base URL. From the `fear` directory,
 link the Supabase CLI to this project, then deploy `create-order` and
 `track-order`. Set the Edge Function secret
 `PUBLIC_APP_URL` to the deployed site URL, including its `/FEAR/` base path.
@@ -64,6 +69,12 @@ access token with Supabase Auth. Order creation requires an account and
 calculates prices from `product_variants`; guest tracking accepts only the
 256-bit tracking token. Both tracking modes return sanitized status data.
 Add a CAPTCHA or rate limit before opening order creation to the public.
+
+Customer input is normalized and length/control-character checked in the
+Edge Function and constrained in the database. SQL injection is prevented by
+using Supabase's parameterized query builder and RPC arguments; do not build
+SQL strings from user input or strip legitimate punctuation from names and
+addresses.
 
 ## Orders and tracking
 
