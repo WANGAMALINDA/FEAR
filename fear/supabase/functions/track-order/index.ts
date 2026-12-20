@@ -39,25 +39,48 @@ Deno.serve(async (request) => {
     return jsonResponse(500, { error: "Tracking service is not configured." });
   }
 
-  let token: unknown;
+  let body: { token?: unknown; orderId?: unknown };
   try {
-    ({ token } = await request.json());
+    body = await request.json();
   } catch {
     return jsonResponse(400, { error: "Invalid tracking link." });
-  }
-  if (typeof token !== "string" || !/^[0-9a-f]{64}$/.test(token)) {
-    return jsonResponse(404, { error: "This tracking link is invalid or expired." });
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const trackingTokenHash = await sha256Hex(token);
-  const { data: order, error } = await supabase
+  let orderQuery = supabase
     .from("orders")
-    .select("id, order_number, status, created_at, updated_at")
-    .eq("tracking_token_hash", trackingTokenHash)
-    .maybeSingle();
+    .select("id, order_number, status, created_at, updated_at");
+
+  if (typeof body.token === "string" && /^[0-9a-f]{64}$/.test(body.token)) {
+    const trackingTokenHash = await sha256Hex(body.token);
+    orderQuery = orderQuery.eq("tracking_token_hash", trackingTokenHash);
+  } else if (
+    typeof body.orderId === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      body.orderId,
+    )
+  ) {
+    const authorization = request.headers.get("Authorization");
+    const accessToken = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+    if (!accessToken) {
+      return jsonResponse(401, { error: "Sign in to track this order." });
+    }
+
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser(accessToken);
+    if (authError || !authData.user) {
+      return jsonResponse(401, { error: "Your session is invalid. Sign in again." });
+    }
+    orderQuery = orderQuery
+      .eq("id", body.orderId)
+      .eq("customer_user_id", authData.user.id);
+  } else {
+    return jsonResponse(404, { error: "This tracking link is invalid or expired." });
+  }
+
+  const { data: order, error } = await orderQuery.maybeSingle();
 
   if (error) {
     console.error("track-order lookup failed", error.code);

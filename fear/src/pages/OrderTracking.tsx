@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { getSupabaseClient } from "../lib/supabase";
 
 type OrderStatus =
@@ -89,7 +90,39 @@ function formatStatus(status: OrderStatus) {
 }
 
 export default function OrderTracking() {
-  const { token = "" } = useParams();
+  const { orderId = "" } = useParams();
+  const { user, loading } = useAuth();
+
+  if (orderId && loading) {
+    return (
+      <p className="mx-auto max-w-3xl px-5 py-20 text-sm text-muted" role="status">
+        Checking your account...
+      </p>
+    );
+  }
+
+  if (orderId && !user) {
+    return (
+      <section className="mx-auto max-w-3xl px-5 py-16 sm:px-8 lg:py-24">
+        <h1 className="font-display text-4xl text-ink">Sign in to track this order</h1>
+        <p className="mt-4 text-sm text-muted">
+          This order can only be viewed by the account that placed it.
+        </p>
+        <Link
+          to="/login"
+          className="mt-6 inline-block rounded-full bg-ink px-6 py-3 text-sm font-semibold text-canvas"
+        >
+          Sign in
+        </Link>
+      </section>
+    );
+  }
+
+  return <OrderTrackingDetails />;
+}
+
+function OrderTrackingDetails() {
+  const { token = "", orderId = "" } = useParams();
   const [tracking, setTracking] = useState<TrackingDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -106,7 +139,7 @@ export default function OrderTracking() {
         const refresh = async () => {
           const { data, error: requestError } =
             await client.functions.invoke<TrackingDetails>("track-order", {
-              body: { token },
+              body: orderId ? { orderId } : { token },
             });
           if (requestError) throw new Error(requestError.message);
           if (!data) throw new Error("No tracking details were returned.");
@@ -119,9 +152,11 @@ export default function OrderTracking() {
         await refresh();
         if (!active) return;
 
-        const tokenHash = await hashToken(token);
+        const channelTopic = orderId
+          ? `order:${orderId}`
+          : `order:${await hashToken(token)}`;
         channel = client
-          .channel(`order:${tokenHash}`, { config: { private: true } })
+          .channel(channelTopic, { config: { private: true } })
           .on("broadcast", { event: "INSERT" }, (message: BroadcastMessage) => {
             const eventValue =
               message.payload?.record ?? message.payload?.new;
@@ -180,7 +215,7 @@ export default function OrderTracking() {
         void getSupabaseClient().removeChannel(channel);
       }
     };
-  }, [token]);
+  }, [orderId, token]);
 
   const statusIndex = tracking
     ? ORDER_STEPS.indexOf(tracking.status === "fulfilled" ? "delivered" : tracking.status)

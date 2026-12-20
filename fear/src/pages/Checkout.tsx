@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { getProduct, CURRENCY } from "../data/products";
 import { getSupabaseClient } from "../lib/supabase";
+import { useAuth } from "../context/AuthContext";
+import AuthModal from "../components/AuthModal";
 
 interface CreateOrderResponse {
   trackingUrl: string;
@@ -24,10 +26,11 @@ function getOrderErrorMessage(error: unknown) {
 
 export default function Checkout() {
   const { lines, subtotal, clear } = useCart();
+  const { user, profile, authError, loading: authLoading } = useAuth();
   const navigate = useNavigate();
 
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
+  const [name, setName] = useState<string | null>(null);
+  const [phone, setPhone] = useState<string | null>(null);
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -36,7 +39,9 @@ export default function Checkout() {
   const [trackingUrl, setTrackingUrl] = useState("");
   const [orderNumber, setOrderNumber] = useState<number | string | null>(null);
 
-  const detailsComplete = name.trim() && phone.trim() && address.trim();
+  const customerName = (name ?? profile?.full_name ?? "").trim();
+  const customerPhone = (phone ?? profile?.phone ?? "").trim();
+  const detailsComplete = customerName && customerPhone && address.trim();
 
   if (lines.length === 0 && !submitted) {
     return (
@@ -48,6 +53,16 @@ export default function Checkout() {
       </div>
     );
   }
+
+  if (authLoading) {
+    return (
+      <p className="mx-auto max-w-xl px-5 py-20 text-sm text-muted" role="status">
+        Checking your account...
+      </p>
+    );
+  }
+
+  if (!user) return <AuthModal />;
 
   const handleSubmitOrder = async () => {
     if (!detailsComplete || isSubmitting) return;
@@ -61,8 +76,8 @@ export default function Checkout() {
         {
           body: {
             customer: {
-              name: name.trim(),
-              phone: phone.trim(),
+              name: customerName,
+              phone: customerPhone,
               address: address.trim(),
               notes: notes.trim(),
             },
@@ -131,6 +146,11 @@ export default function Checkout() {
         There’s no card payment yet. Place your order and use its tracking link
         to follow updates.
       </p>
+      {authError && (
+        <p role="alert" className="mt-4 text-sm text-accent">
+          {authError}
+        </p>
+      )}
 
       <div className="mt-10 grid gap-10 md:grid-cols-2">
         <div>
@@ -173,7 +193,7 @@ export default function Checkout() {
             Full name
             <input
               type="text"
-              value={name}
+              value={name ?? profile?.full_name ?? ""}
               onChange={(e) => setName(e.target.value)}
               required
               className="rounded-xl border-2 border-hairline bg-surface px-3 py-2 text-ink outline-none focus:border-accent"
@@ -184,7 +204,7 @@ export default function Checkout() {
             Phone number
             <input
               type="tel"
-              value={phone}
+              value={phone ?? profile?.phone ?? ""}
               onChange={(e) => setPhone(e.target.value)}
               required
               className="rounded-xl border-2 border-hairline bg-surface px-3 py-2 text-ink outline-none focus:border-accent"

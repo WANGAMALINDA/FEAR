@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { useAuth } from "../context/AuthContext";
 
 interface HeaderProps {
   onOpenCart: () => void;
@@ -14,6 +15,7 @@ export default function Header({
   onShowAllProducts,
 }: HeaderProps) {
   const { count } = useCart();
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const scrollToFooter = () => {
     setMenuOpen(false);
@@ -51,6 +53,9 @@ export default function Header({
             className="transition-opacity hover:opacity-60"
           >
             Collections
+          </Link>
+          <Link to={user ? "/orders" : "/login"} className="transition-opacity hover:opacity-60">
+            {user ? "Orders" : "Sign in"}
           </Link>
           <button
             type="button"
@@ -121,6 +126,13 @@ export default function Header({
             className="hover:text-accent"
           >
             Collections
+          </Link>
+          <Link
+            to={user ? "/orders" : "/login"}
+            onClick={() => setMenuOpen(false)}
+            className="hover:text-accent"
+          >
+            {user ? "Orders" : "Sign in"}
           </Link>
           <button
             type="button"

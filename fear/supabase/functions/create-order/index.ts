@@ -120,6 +120,17 @@ Deno.serve(async (request) => {
   const supabase = createClient(supabaseUrl, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  const authorization = request.headers.get("Authorization");
+  const accessToken = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!accessToken) {
+    return jsonResponse(401, { error: "Sign in before placing an order." });
+  }
+
+  const { data: authData, error: authError } =
+    await supabase.auth.getUser(accessToken);
+  if (authError || !authData.user) {
+    return jsonResponse(401, { error: "Your session is invalid. Sign in again." });
+  }
 
   const { data: order, error } = await supabase.rpc("create_store_order", {
     p_customer_name: name,
@@ -127,6 +138,7 @@ Deno.serve(async (request) => {
     p_delivery_address: address,
     p_customer_notes: notes,
     p_tracking_token_hash: trackingTokenHash,
+    p_customer_user_id: authData.user.id,
     p_items: items,
   });
 
